@@ -1,0 +1,15 @@
+# Task 1 - Number Guessing Game
+
+## Description
+A simple Java console application where the user guesses a randomly generated number.
+
+## Features
+- Random number generation
+- Score tracking
+- Multiple attempts
+
+## Technologies Used
+- Java
+
+## Author
+Mahalakshmi Meghana
