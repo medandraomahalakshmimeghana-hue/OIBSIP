@@ -1,0 +1,175 @@
+import java.util.Random;
+import java.util.Scanner;
+
+/**
+ * Number Guessing Game - Java Internship Task 2
+ * A fun console game where the user guesses a random number between 1 and 100.
+ * Features: Limited attempts, multiple rounds, score display.
+ */
+public class NumberGuessingGame {
+
+    // Maximum number of attempts allowed per round
+    static final int MAX_ATTEMPTS = 7;
+
+    // Total score across all rounds
+    static int totalScore = 0;
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+
+        printWelcomeBanner();
+
+        boolean playAgain = true;
+        int roundNumber = 1;
+
+        // Keep playing rounds until user says no
+        while (playAgain) {
+            System.out.println("\n========================================");
+            System.out.println("           ROUND " + roundNumber);
+            System.out.println("========================================");
+
+            // Play one round and get the score earned
+            int scoreEarned = playRound(scanner, random);
+            totalScore += scoreEarned;
+
+            System.out.println("\n Your Total Score So Far: " + totalScore + " points");
+
+            // Ask if the user wants to play again
+            System.out.print("\n Do you want to play another round? (yes/no): ");
+            String answer = scanner.next().trim().toLowerCase();
+
+            if (answer.equals("yes") || answer.equals("y")) {
+                playAgain = true;
+                roundNumber++;
+            } else {
+                playAgain = false;
+            }
+        }
+
+        // Show final result when game ends
+        printFinalResult(roundNumber, scanner);
+        scanner.close();
+    }
+
+    /**
+     * Plays one round of the guessing game.
+     * Returns the score earned in this round.
+     */
+    static int playRound(Scanner scanner, Random random) {
+        // Generate a random number between 1 and 100
+        int secretNumber = random.nextInt(100) + 1;
+        int attemptsLeft = MAX_ATTEMPTS;
+        int score = 0;
+
+        System.out.println("\n I have picked a number between 1 and 100.");
+        System.out.println(" You have " + MAX_ATTEMPTS + " attempts to guess it!");
+        System.out.println();
+
+        // Keep looping until guessed correctly or no attempts left
+        while (attemptsLeft > 0) {
+            System.out.print(" Attempt " + (MAX_ATTEMPTS - attemptsLeft + 1) + "/" + MAX_ATTEMPTS
+                    + " - Enter your guess: ");
+
+            // Make sure the input is a valid number
+            if (!scanner.hasNextInt()) {
+                System.out.println(" ⚠ Please enter a valid number!");
+                scanner.next(); // clear the bad input
+                continue;
+            }
+
+            int guess = scanner.nextInt();
+
+            // Check if the guess is out of range
+            if (guess < 1 || guess > 100) {
+                System.out.println(" ⚠ Please guess a number between 1 and 100.");
+                continue;
+            }
+
+            attemptsLeft--;
+
+            // Check the guess
+            if (guess == secretNumber) {
+                int attemptsTaken = MAX_ATTEMPTS - attemptsLeft;
+                score = calculateScore(attemptsTaken);
+
+                System.out.println("\n ✅ CORRECT! The number was " + secretNumber + "!");
+                System.out.println(" You got it in " + attemptsTaken + " attempt(s).");
+                System.out.println(" Points earned this round: " + score);
+                return score;
+
+            } else if (guess < secretNumber) {
+                System.out.println(" 📈 Too LOW! Try a higher number.");
+            } else {
+                System.out.println(" 📉 Too HIGH! Try a lower number.");
+            }
+
+            // Tell how many attempts remain
+            if (attemptsLeft > 0) {
+                System.out.println(" Attempts remaining: " + attemptsLeft);
+            }
+        }
+
+        // No attempts left — reveal the answer
+        System.out.println("\n ❌ Out of attempts! The number was: " + secretNumber);
+        System.out.println(" Better luck next round!");
+        return 0;
+    }
+
+    /**
+     * Calculates score based on how quickly the user guessed.
+     * Fewer attempts = more points.
+     */
+    static int calculateScore(int attemptsTaken) {
+        switch (attemptsTaken) {
+            case 1: return 100;
+            case 2: return 80;
+            case 3: return 60;
+            case 4: return 50;
+            case 5: return 30;
+            case 6: return 20;
+            case 7: return 10;
+            default: return 0;
+        }
+    }
+
+    /**
+     * Prints a welcome banner at the start of the game.
+     */
+    static void printWelcomeBanner() {
+        System.out.println("==========================================");
+        System.out.println("       NUMBER GUESSING GAME ");
+        System.out.println("       Java Internship - Task 2   ");
+        System.out.println("==========================================");
+        System.out.println(" Welcome! Try to guess the secret number.");
+        System.out.println(" You get " + MAX_ATTEMPTS + " attempts per round.");
+        System.out.println(" Guess faster = earn more points!");
+        System.out.println("==========================================");
+    }
+
+    /**
+     * Prints the final goodbye message with total score and performance rank.
+     */
+    static void printFinalResult(int totalRounds, Scanner scanner) {
+        System.out.println("\n==========================================");
+        System.out.println("              GAME OVER!");
+        System.out.println("==========================================");
+        System.out.println(" Rounds Played : " + totalRounds);
+        System.out.println(" Total Score   : " + totalScore + " points");
+        System.out.println(" Rank          : " + getRank(totalScore));
+        System.out.println("==========================================");
+        System.out.println(" Thanks for playing! Keep coding! ");
+        System.out.println("==========================================");
+    }
+
+    /**
+     * Returns a fun rank label based on the player's total score.
+     */
+    static String getRank(int score) {
+        if (score >= 200) return "🏆 Master Guesser";
+        else if (score >= 100) return "⭐ Expert";
+        else if (score >= 50)  return "👍 Intermediate";
+        else if (score >= 10)  return "🌱 Beginner";
+        else                   return "🎮 Try Again!";
+    }
+}
